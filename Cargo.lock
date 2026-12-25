@@ -557,7 +557,6 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "dev-vault-core",
- "rusqlite",
  "serde",
  "serde_json",
  "tauri",
@@ -570,9 +569,11 @@ name = "dev-vault-core"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "rusqlite",
  "serde",
  "serde_json",
  "time",
+ "uuid",
 ]
 
 [[package]]
