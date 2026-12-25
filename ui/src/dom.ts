@@ -60,6 +60,12 @@ export function languageBadge(language: string): HTMLElement {
 // Stack of close handlers for open modals. Escape closes the top-most one.
 const modalStack: Array<() => void> = [];
 
+const MODAL_CLOSE_MS = 150;
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && modalStack.length > 0) {
     modalStack[modalStack.length - 1]();
@@ -82,20 +88,24 @@ export function openModal(title: string, options: { wide?: boolean } = {}): Moda
   const dialog = el(
     "div",
     {
-      className: options.wide ? "modal modal-wide" : "modal",
+      className: options.wide ? "modal modal-wide t-modal" : "modal t-modal",
       attrs: { role: "dialog", "aria-modal": "true" },
     },
     [header, body],
   );
-  const overlay = el("div", { className: "modal-overlay" }, [dialog]);
+  const overlay = el("div", { className: "modal-overlay t-overlay" }, [dialog]);
 
   let closed = false;
   const close = (): void => {
     if (closed) return;
     closed = true;
-    overlay.remove();
     const index = modalStack.indexOf(close);
     if (index >= 0) modalStack.splice(index, 1);
+    overlay.classList.remove("is-open");
+    dialog.classList.remove("is-open");
+    overlay.classList.add("is-closing");
+    dialog.classList.add("is-closing");
+    window.setTimeout(() => overlay.remove(), prefersReducedMotion() ? 0 : MODAL_CLOSE_MS);
   };
 
   closeButton.addEventListener("click", close);
@@ -105,6 +115,10 @@ export function openModal(title: string, options: { wide?: boolean } = {}): Moda
 
   modalStack.push(close);
   document.body.append(overlay);
+  requestAnimationFrame(() => {
+    overlay.classList.add("is-open");
+    dialog.classList.add("is-open");
+  });
   closeButton.focus();
   return { body, close };
 }

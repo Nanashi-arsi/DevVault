@@ -57,6 +57,14 @@ function navigate(name: string): void {
   } else {
     showEmptyState();
   }
+  playPageEnter();
+}
+
+/** Fades the content area in on navigation. The class is removed on the next frame so the transition runs. */
+function playPageEnter(): void {
+  content.classList.add("is-entering");
+  void content.offsetWidth;
+  requestAnimationFrame(() => content.classList.remove("is-entering"));
 }
 
 function openCard(card: AnyCard): void {

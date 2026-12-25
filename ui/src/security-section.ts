@@ -27,7 +27,7 @@ export function securitySection(
     const errorLine = el("p", { className: "form-error" });
     const first = el("input", { attrs: { type: "password", autocomplete: "new-password", placeholder: t("security.passphrase") } });
     const second = el("input", { attrs: { type: "password", autocomplete: "new-password", placeholder: t("security.confirm") } });
-    const ack = el("input", { attrs: { type: "checkbox", id: "encrypt-ack" } });
+    const ack = el("input", { className: "t-toggle", attrs: { type: "checkbox", id: "encrypt-ack" } });
     const submit = button(t("security.encrypt"), "btn primary", async () => {
       errorLine.textContent = "";
       if (first.value.length < MIN_PASSPHRASE_LENGTH) {

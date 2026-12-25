@@ -13,14 +13,17 @@ const LANGUAGE_NAMES: Array<{ lang: Lang; name: string }> = [
 
 /** Settings: language, data export and import, the inbox folder, theme, and shortcuts. */
 export function mountSettingsView(root: HTMLElement): void {
-  const status = el("p", { className: "muted settings-status", attrs: { role: "status" } });
+  const status = el("p", { className: "muted settings-status t-toast", attrs: { role: "status" } });
   const report = el("div", { className: "settings-report" });
   const inboxPath = el("p", { className: "settings-path" });
-  const autoScan = el("input", { attrs: { type: "checkbox", id: "inbox-auto-scan" } });
+  const autoScan = el("input", { className: "t-toggle", attrs: { type: "checkbox", id: "inbox-auto-scan" } });
   const languageButtons = new Map<Lang, HTMLButtonElement>();
 
   function setStatus(text: string): void {
+    status.classList.remove("is-open");
+    void status.offsetWidth;
     status.textContent = text;
+    status.classList.add("is-open");
   }
 
   function showReport(labelKey: "report.importJson" | "report.importFolder" | "report.scanInbox", result: ImportReport): void {
