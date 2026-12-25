@@ -1,18 +1,55 @@
-/** Card kinds known to the backend. Only "code" is wired in this phase. */
+/** Card kinds known to the backend. */
 export type CardKind = "code" | "command" | "error" | "doc" | "checklist";
 
-/** Mirrors the Rust `CodeCard` serialized with `kind: "code"`. */
-export interface CodeCard {
-  kind: "code";
+interface CardBase {
   id: string;
   title: string;
   description: string;
-  language: string;
-  code: string;
   tags: string[];
   created_at: string;
   updated_at: string;
 }
+
+/** Mirrors the Rust `CodeCard`, serialized with `kind: "code"`. */
+export interface CodeCard extends CardBase {
+  kind: "code";
+  language: string;
+  code: string;
+}
+
+export interface CommandEntry extends CardBase {
+  kind: "command";
+  command: string;
+  shell: string;
+}
+
+export interface ErrorSolution extends CardBase {
+  kind: "error";
+  error_text: string;
+  solution: string;
+}
+
+export interface DocLink extends CardBase {
+  kind: "doc";
+  url: string;
+  notes: string;
+}
+
+export interface ChecklistItem {
+  id: string;
+  position: number;
+  text: string;
+  done: boolean;
+}
+
+export interface Checklist extends CardBase {
+  kind: "checklist";
+  items: ChecklistItem[];
+}
+
+export type AnyCard = CodeCard | CommandEntry | ErrorSolution | DocLink | Checklist;
+
+export type CardOf<K extends CardKind> = Extract<AnyCard, { kind: K }>;
 
 /** Mirrors the Rust `Tag` struct. */
 export interface Tag {

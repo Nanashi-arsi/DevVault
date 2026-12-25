@@ -2,8 +2,10 @@ import "@fontsource-variable/inter";
 import "@fontsource/jetbrains-mono/400.css";
 import "./styles.css";
 
-import { mountCodeSection } from "./code-section";
 import { el } from "./dom";
+import { mountHome } from "./home";
+import { mountKindSection } from "./kind-section";
+import { mountTagsView } from "./tags-view";
 
 const view = document.getElementById("view");
 if (!view) {
@@ -12,6 +14,18 @@ if (!view) {
 const content: HTMLElement = view;
 
 const navItems = document.querySelectorAll<HTMLAnchorElement>(".nav-item");
+
+type Mount = (root: HTMLElement) => void;
+
+const MOUNTS: Record<string, Mount> = {
+  home: (root) => mountHome(root, navigate),
+  code: (root) => mountKindSection(root, "code"),
+  commands: (root) => mountKindSection(root, "command"),
+  errors: (root) => mountKindSection(root, "error"),
+  docs: (root) => mountKindSection(root, "doc"),
+  checklists: (root) => mountKindSection(root, "checklist"),
+  tags: mountTagsView,
+};
 
 function showEmptyState(): void {
   content.replaceChildren(
@@ -22,9 +36,11 @@ function showEmptyState(): void {
   );
 }
 
-function showView(name: string): void {
-  if (name === "code") {
-    mountCodeSection(content);
+function navigate(name: string): void {
+  navItems.forEach((item) => item.classList.toggle("active", item.dataset.view === name));
+  const mount = MOUNTS[name];
+  if (mount) {
+    mount(content);
   } else {
     showEmptyState();
   }
@@ -33,12 +49,8 @@ function showView(name: string): void {
 navItems.forEach((item) => {
   item.addEventListener("click", (event) => {
     event.preventDefault();
-    navItems.forEach((other) => other.classList.remove("active"));
-    item.classList.add("active");
-    showView(item.dataset.view ?? "home");
+    navigate(item.dataset.view ?? "home");
   });
 });
 
-const initial = document.querySelector<HTMLAnchorElement>('.nav-item[data-view="code"]');
-initial?.classList.add("active");
-showView("code");
+navigate("home");
