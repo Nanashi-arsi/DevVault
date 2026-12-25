@@ -1,6 +1,7 @@
 import { listCards } from "./api";
 import { openCardDetail } from "./card-detail";
 import { el } from "./dom";
+import { t } from "./i18n";
 import { cardTile } from "./kind-section";
 import { configFor, KIND_ORDER } from "./kinds";
 import type { AnyCard, CardKind } from "./types";
@@ -14,11 +15,11 @@ export function mountHome(root: HTMLElement, navigate: (view: string) => void): 
   const status = el("p", { className: "form-error" });
 
   root.replaceChildren(
-    el("header", { className: "section-header" }, [el("h1", { text: "Home" })]),
+    el("header", { className: "section-header" }, [el("h1", { text: t("nav.home") })]),
     status,
-    el("h2", { className: "section-subtitle", text: "Overview" }),
+    el("h2", { className: "section-subtitle", text: t("home.overview") }),
     stats,
-    el("h2", { className: "section-subtitle", text: "Recently updated" }),
+    el("h2", { className: "section-subtitle", text: t("home.recent") }),
     recent,
   );
 
@@ -48,12 +49,12 @@ export function mountHome(root: HTMLElement, navigate: (view: string) => void): 
 
       recent.replaceChildren(
         ...(cards.length === 0
-          ? [el("div", { className: "empty" }, [el("p", { text: "Your vault is empty. Create a card to get started." })])]
+          ? [el("div", { className: "empty" }, [el("p", { text: t("home.empty") })])]
           : cards.slice(0, RECENT_LIMIT).map((card) => cardTile(card, onOpen, true))),
       );
       status.textContent = "";
     } catch (error) {
-      status.textContent = `Could not load the vault: ${String(error)}`;
+      status.textContent = t("error.load", { error: String(error) });
     }
   }
 

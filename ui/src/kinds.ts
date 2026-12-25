@@ -1,5 +1,6 @@
 import { updateCard } from "./api";
 import { button, codeBlock, el, field, labelBlock } from "./dom";
+import { t } from "./i18n";
 import { showCode } from "./show-code";
 import type { CardKind, CardOf, ChecklistItem } from "./types";
 
@@ -105,98 +106,118 @@ function itemsFrom(text: string, previous: ChecklistItem[]): ChecklistItem[] {
 
 const codeConfig: KindConfig<"code"> = {
   kind: "code",
-  label: "Code",
-  plural: "Code",
+  get label(): string {
+    return t("kind.code.one");
+  },
+  get plural(): string {
+    return t("kind.code.many");
+  },
   view: "code",
   summary: (card) => firstLine(card.code),
   badge: (card) => card.language || "plaintext",
   fields: (existing) => {
     const language = selectOf(LANGUAGES, existing?.language || "plaintext");
-    const code = areaOf(existing?.code ?? "", 12, "Code", true);
+    const code = areaOf(existing?.code ?? "", 12, t("term.code"), true);
     return {
-      nodes: [field("Language", language), field("Code", code)],
+      nodes: [field(t("term.language"), language), field(t("term.code"), code)],
       read: () => ({ language: language.value, code: code.value }),
     };
   },
   details: () => [],
-  actions: (card) => [button("Show code", "btn primary", () => showCode(card))],
+  actions: (card) => [button(t("action.showCode"), "btn primary", () => showCode(card))],
 };
 
 const commandConfig: KindConfig<"command"> = {
   kind: "command",
-  label: "Command",
-  plural: "Commands",
+  get label(): string {
+    return t("kind.command.one");
+  },
+  get plural(): string {
+    return t("kind.command.many");
+  },
   view: "commands",
   summary: (card) => firstLine(card.command),
   badge: (card) => card.shell || null,
   fields: (existing) => {
-    const command = inputOf(existing?.command ?? "", "For example: git status", "text", true);
+    const command = inputOf(existing?.command ?? "", t("hint.commandExample"), "text", true);
     const shell = selectOf(SHELLS, existing?.shell || "bash");
     return {
-      nodes: [field("Command", command), field("Shell", shell)],
+      nodes: [field(t("term.command"), command), field(t("term.shell"), shell)],
       read: () => ({ command: command.value, shell: shell.value }),
     };
   },
-  details: (card) => [labelBlock("Command", codeBlock(card.command))],
+  details: (card) => [labelBlock(t("term.command"), codeBlock(card.command))],
   actions: () => [],
 };
 
 const errorConfig: KindConfig<"error"> = {
   kind: "error",
-  label: "Error",
-  plural: "Errors",
+  get label(): string {
+    return t("kind.error.one");
+  },
+  get plural(): string {
+    return t("kind.error.many");
+  },
   view: "errors",
   summary: (card) => firstLine(card.error_text),
   badge: () => null,
   fields: (existing) => {
-    const errorText = areaOf(existing?.error_text ?? "", 4, "Error message", true);
-    const solution = areaOf(existing?.solution ?? "", 6, "What fixed it");
+    const errorText = areaOf(existing?.error_text ?? "", 4, t("hint.errorMessage"), true);
+    const solution = areaOf(existing?.solution ?? "", 6, t("hint.fix"));
     return {
-      nodes: [field("Error", errorText), field("Solution", solution)],
+      nodes: [field(t("term.error"), errorText), field(t("term.solution"), solution)],
       read: () => ({ error_text: errorText.value, solution: solution.value }),
     };
   },
   details: (card) => [
-    labelBlock("Error", codeBlock(card.error_text)),
-    labelBlock("Solution", el("p", { className: "detail-text", text: card.solution || "No solution recorded." })),
+    labelBlock(t("term.error"), codeBlock(card.error_text)),
+    labelBlock(t("term.solution"), el("p", { className: "detail-text", text: card.solution || t("detail.noSolution") })),
   ],
   actions: () => [],
 };
 
 const docConfig: KindConfig<"doc"> = {
   kind: "doc",
-  label: "Doc",
-  plural: "Docs",
+  get label(): string {
+    return t("kind.doc.one");
+  },
+  get plural(): string {
+    return t("kind.doc.many");
+  },
   view: "docs",
   summary: (card) => card.url,
   badge: (card) => hostOf(card.url),
   fields: (existing) => {
     const url = inputOf(existing?.url ?? "", "https://", "url", true);
-    const notes = areaOf(existing?.notes ?? "", 6, "Notes");
+    const notes = areaOf(existing?.notes ?? "", 6, t("term.notes"));
     return {
-      nodes: [field("URL", url), field("Notes", notes)],
+      nodes: [field(t("term.url"), url), field(t("term.notes"), notes)],
       read: () => ({ url: url.value.trim(), notes: notes.value }),
     };
   },
   details: (card) => [
-    labelBlock("URL", codeBlock(card.url)),
-    labelBlock("Notes", el("p", { className: "detail-text", text: card.notes || "No notes." })),
+    labelBlock(t("term.url"), codeBlock(card.url)),
+    labelBlock(t("term.notes"), el("p", { className: "detail-text", text: card.notes || t("detail.noNotes") })),
   ],
   actions: () => [],
 };
 
 const checklistConfig: KindConfig<"checklist"> = {
   kind: "checklist",
-  label: "Checklist",
-  plural: "Checklists",
+  get label(): string {
+    return t("kind.checklist.one");
+  },
+  get plural(): string {
+    return t("kind.checklist.many");
+  },
   view: "checklists",
-  summary: (card) => `${card.items.filter((item) => item.done).length}/${card.items.length} done`,
+  summary: (card) => t("checklist.progress", { done: card.items.filter((item) => item.done).length, total: card.items.length }),
   badge: () => null,
   fields: (existing) => {
     const previous = existing?.items ?? [];
-    const items = areaOf(previous.map((item) => item.text).join("\n"), 8, "One item per line");
+    const items = areaOf(previous.map((item) => item.text).join("\n"), 8, t("hint.itemsPerLine"));
     return {
-      nodes: [field("Items", items)],
+      nodes: [field(t("term.items"), items)],
       read: () => ({ items: itemsFrom(items.value, previous) }),
     };
   },
@@ -206,7 +227,7 @@ const checklistConfig: KindConfig<"checklist"> = {
     const list = el("ul", { className: "checklist" });
     const render = (): void => {
       if (current.items.length === 0) {
-        list.replaceChildren(el("li", { className: "muted", text: "No items." }));
+        list.replaceChildren(el("li", { className: "muted", text: t("detail.noItems") }));
         return;
       }
       list.replaceChildren(
@@ -232,7 +253,7 @@ const checklistConfig: KindConfig<"checklist"> = {
       );
     };
     render();
-    return [labelBlock("Items", list)];
+    return [labelBlock(t("term.items"), list)];
   },
   actions: () => [],
 };

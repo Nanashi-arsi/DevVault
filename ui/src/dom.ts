@@ -1,5 +1,7 @@
 /** Small DOM helpers. All user text is set through `textContent`, never `innerHTML`. */
 
+import { t } from "./i18n";
+
 type Child = Node | string | null | undefined | false;
 
 interface ElOptions {
@@ -73,7 +75,7 @@ export function openModal(title: string, options: { wide?: boolean } = {}): Moda
   const body = el("div", { className: "modal-body" });
   const closeButton = el("button", {
     className: "btn ghost",
-    text: "Close",
+    text: t("action.close"),
     attrs: { type: "button" },
   });
   const header = el("header", { className: "modal-header" }, [el("h2", { text: title }), closeButton]);

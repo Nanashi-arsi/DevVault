@@ -86,6 +86,7 @@ pub fn run() {
             commands::get_settings,
             commands::set_inbox_path,
             commands::set_inbox_auto_scan,
+            commands::set_language,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Dev Vault");

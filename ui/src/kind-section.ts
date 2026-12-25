@@ -2,6 +2,7 @@ import { listCards, listTags } from "./api";
 import { openCardDetail } from "./card-detail";
 import { openCardForm } from "./card-form";
 import { chipList, el } from "./dom";
+import { t } from "./i18n";
 import { formatDate } from "./format";
 import { configFor } from "./kinds";
 import type { AnyCard, CardKind, Tag } from "./types";
@@ -21,7 +22,7 @@ export function cardTile(card: AnyCard, onOpen: (card: AnyCard) => void, showKin
     chipList(card.tags),
     el("div", { className: "tile-foot" }, [
       showKind ? el("span", { className: "kind-label", text: config.label }) : null,
-      el("time", { className: "muted tile-date", text: `Updated ${formatDate(card.updated_at)}` }),
+      el("time", { className: "muted tile-date", text: t("detail.updated", { date: formatDate(card.updated_at) }) }),
     ]),
   ]);
   const open = (): void => onOpen(card);
@@ -45,16 +46,17 @@ export function mountKindSection(root: HTMLElement, kind: CardKind): void {
     className: "search",
     attrs: {
       type: "search",
-      placeholder: `Search ${config.plural.toLowerCase()}`,
-      "aria-label": `Search ${config.plural.toLowerCase()}`,
+      placeholder: t("list.search", { name: config.plural.toLowerCase() }),
+      "aria-label": t("list.search", { name: config.plural.toLowerCase() }),
     },
   });
   const newButton = el("button", {
     className: "btn primary",
-    text: `New ${config.label.toLowerCase()}`,
+    text: t("action.new"),
     attrs: { type: "button" },
   });
-  const tagRow = el("div", { className: "chips filter-chips", attrs: { "aria-label": "Filter by tag" } });
+  newButton.dataset.action = "new-card";
+  const tagRow = el("div", { className: "chips filter-chips", attrs: { "aria-label": t("list.filterLabel") } });
   const status = el("p", { className: "form-error" });
   const grid = el("div", { className: "card-grid" });
 
@@ -84,7 +86,7 @@ export function mountKindSection(root: HTMLElement, kind: CardKind): void {
       renderTags(tags);
       renderCards(cards);
     } catch (error) {
-      status.textContent = `Could not load ${config.plural.toLowerCase()}: ${String(error)}`;
+      status.textContent = t("error.load", { error: String(error) });
     }
   }
 
@@ -102,7 +104,7 @@ export function mountKindSection(root: HTMLElement, kind: CardKind): void {
       return node;
     };
     tagRow.replaceChildren(
-      chip("All", selectedTag === null, () => {
+      chip(t("list.all"), selectedTag === null, () => {
         selectedTag = null;
       }),
       ...tags.map((tag) =>
@@ -120,8 +122,8 @@ export function mountKindSection(root: HTMLElement, kind: CardKind): void {
         el("div", { className: "empty" }, [
           el("p", {
             text: filtered
-              ? `No ${config.plural.toLowerCase()} match this search.`
-              : `No ${config.plural.toLowerCase()} yet. Create one to get started.`,
+              ? t("list.emptyFiltered")
+              : t("list.empty"),
           }),
         ]),
       );
