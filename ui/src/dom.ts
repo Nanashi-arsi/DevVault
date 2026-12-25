@@ -25,6 +25,24 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+export function button(text: string, className: string, onClick: () => void): HTMLButtonElement {
+  const node = el("button", { className, text, attrs: { type: "button" } });
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+export function field(label: string, control: HTMLElement): HTMLElement {
+  return el("label", { className: "field" }, [el("span", { className: "field-label", text: label }), control]);
+}
+
+export function labelBlock(label: string, content: HTMLElement): HTMLElement {
+  return el("div", { className: "detail-section" }, [el("span", { className: "field-label", text: label }), content]);
+}
+
+export function codeBlock(text: string): HTMLElement {
+  return el("pre", { className: "code-block" }, [el("code", { text })]);
+}
+
 export function chipList(tags: string[]): HTMLElement {
   return el(
     "div",
@@ -51,23 +69,20 @@ export interface ModalHandle {
   close: () => void;
 }
 
-export function openModal(
-  title: string,
-  options: { wide?: boolean } = {},
-): ModalHandle {
+export function openModal(title: string, options: { wide?: boolean } = {}): ModalHandle {
   const body = el("div", { className: "modal-body" });
   const closeButton = el("button", {
     className: "btn ghost",
     text: "Close",
     attrs: { type: "button" },
   });
-  const header = el("header", { className: "modal-header" }, [
-    el("h2", { text: title }),
-    closeButton,
-  ]);
+  const header = el("header", { className: "modal-header" }, [el("h2", { text: title }), closeButton]);
   const dialog = el(
     "div",
-    { className: options.wide ? "modal modal-wide" : "modal", attrs: { role: "dialog", "aria-modal": "true" } },
+    {
+      className: options.wide ? "modal modal-wide" : "modal",
+      attrs: { role: "dialog", "aria-modal": "true" },
+    },
     [header, body],
   );
   const overlay = el("div", { className: "modal-overlay" }, [dialog]);
