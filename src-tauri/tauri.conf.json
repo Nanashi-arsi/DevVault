@@ -35,6 +35,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "category": "DeveloperTool"
+    "category": "DeveloperTool",
+    "publisher": "Dev Vault",
+    "copyright": "Dev Vault contributors",
+    "shortDescription": "Offline developer second brain",
+    "longDescription": "Dev Vault stores code snippets, commands, error fixes, docs, and checklists locally. No accounts, no cloud, no network access."
   }
 }

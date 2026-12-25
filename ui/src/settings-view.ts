@@ -3,7 +3,8 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import * as api from "./api";
 import { button, el } from "./dom";
 import { getLang, type Lang, setLang, t } from "./i18n";
-import type { ImportReport, Settings } from "./types";
+import { securitySection } from "./security-section";
+import type { AppInfo, ImportReport, SecurityStatus, Settings } from "./types";
 
 const LANGUAGE_NAMES: Array<{ lang: Lang; name: string }> = [
   { lang: "en", name: "English" },
@@ -74,17 +75,16 @@ export function mountSettingsView(root: HTMLElement): void {
     languageGroup.append(node);
   }
 
-  const exportJson = button(t("settings.exportJson"), "btn", () =>
-    run(async () => {
-      const path = await save({
-        defaultPath: "dev-vault-backup.json",
-        filters: [{ name: "JSON", extensions: ["json"] }],
-      });
-      if (!path) return;
-      await api.exportJson(path);
-      setStatus(t("settings.backupSaved"));
-    }),
-  );
+  const exportBackup = async (): Promise<void> => {
+    const path = await save({
+      defaultPath: "dev-vault-backup.json",
+      filters: [{ name: "JSON", extensions: ["json"] }],
+    });
+    if (!path) return;
+    await api.exportJson(path);
+    setStatus(t("settings.backupSaved"));
+  };
+  const exportJson = button(t("settings.exportJson"), "btn", () => run(exportBackup));
 
   const exportMarkdown = button(t("settings.exportMarkdown"), "btn", () =>
     run(async () => {
@@ -179,6 +179,27 @@ export function mountSettingsView(root: HTMLElement): void {
     report,
   );
 
+  const aboutText = el("p", { className: "muted" });
+  root.append(
+    el("section", { className: "settings-section" }, [
+      el("h2", { text: t("about.title") }),
+      el("p", { text: t("brand.name") }),
+      aboutText,
+      el("p", { className: "muted", text: t("about.tagline") }),
+    ]),
+  );
+
   renderLanguage();
   run(async () => renderInbox(await api.getSettings()));
+  run(async () => {
+    const info: AppInfo = await api.appInfo();
+    aboutText.textContent = t("about.version", { version: info.version });
+  });
+  run(async () => {
+    const security: SecurityStatus = await api.getSecurityStatus();
+    root.insertBefore(
+      securitySection(security, exportBackup, () => mountSettingsView(root)),
+      status,
+    );
+  });
 }

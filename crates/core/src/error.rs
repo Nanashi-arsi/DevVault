@@ -10,6 +10,8 @@ pub enum CoreError {
     NotFound(String),
     /// Unexpected storage failure.
     Storage(String),
+    /// The passphrase does not open the database, or the file is not an encrypted database.
+    InvalidKey,
 }
 
 pub type CoreResult<T> = Result<T, CoreError>;
@@ -20,6 +22,7 @@ impl fmt::Display for CoreError {
             CoreError::Validation(m) => write!(f, "validation error: {m}"),
             CoreError::NotFound(m) => write!(f, "not found: {m}"),
             CoreError::Storage(m) => write!(f, "storage error: {m}"),
+            CoreError::InvalidKey => write!(f, "invalid passphrase or not an encrypted database"),
         }
     }
 }

@@ -25,3 +25,5 @@ tauri-plugin-dialog = "2"
 [features]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
+# Encrypted databases (SQLCipher). See README for build prerequisites.
+sqlcipher = ["dev-vault-core/sqlcipher"]
