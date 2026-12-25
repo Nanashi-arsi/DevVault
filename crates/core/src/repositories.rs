@@ -1,21 +1,38 @@
-//! Repository traits (ports) for card and tag persistence.
-//!
-//! Phase 0: trait shapes only. The SQLite implementation lives in the
-//! Tauri backend and is not implemented yet.
+//! Repository traits (ports) for cards and tags.
 
-use crate::domain::{Card, Tag};
+use crate::domain::{Card, CardFilter, CardKind, Tag};
+use crate::error::CoreResult;
 
-/// Persistence port for cards.
+/// Persistence port for all card kinds.
 pub trait CardRepository {
-    fn list(&self) -> Result<Vec<Card>, String>;
-    fn get(&self, id: &str) -> Result<Option<Card>, String>;
-    fn save(&self, card: &Card) -> Result<(), String>;
-    fn delete(&self, id: &str) -> Result<(), String>;
+    /// Inserts a card and its tags and children atomically.
+    fn insert(&mut self, card: &Card) -> CoreResult<()>;
+    /// Replaces a card's fields, tags, and children atomically.
+    /// Returns `NotFound` when the card does not exist.
+    fn update(&mut self, card: &Card) -> CoreResult<()>;
+    /// Deletes a card. Returns `NotFound` when the card does not exist.
+    fn delete(&mut self, kind: CardKind, id: &str) -> CoreResult<()>;
+    fn get(&self, kind: CardKind, id: &str) -> CoreResult<Option<Card>>;
+    /// Lists cards matching the filter, most recently updated first.
+    fn list(&self, filter: &CardFilter) -> CoreResult<Vec<Card>>;
+
+    fn search(&self, text: &str) -> CoreResult<Vec<Card>> {
+        self.list(&CardFilter {
+            text: Some(text.to_string()),
+            ..Default::default()
+        })
+    }
+
+    fn list_by_tag(&self, tag: &str) -> CoreResult<Vec<Card>> {
+        self.list(&CardFilter {
+            tag: Some(tag.to_string()),
+            ..Default::default()
+        })
+    }
 }
 
-/// Persistence port for tags.
+/// Read port for tags.
 pub trait TagRepository {
-    fn list(&self) -> Result<Vec<Tag>, String>;
-    fn save(&self, tag: &Tag) -> Result<(), String>;
-    fn delete(&self, id: &str) -> Result<(), String>;
+    /// All tags, sorted by name.
+    fn list_tags(&self) -> CoreResult<Vec<Tag>>;
 }

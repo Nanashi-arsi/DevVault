@@ -1,27 +1,18 @@
-//! Dev Vault Tauri backend.
-//!
-//! Phase 0 skeleton: app state, a couple of stub commands, and a SQLite
-//! handle. No domain features are implemented yet.
+//! Dev Vault Tauri backend: app state, window setup, and command registration.
+
+pub mod commands;
 
 use std::sync::Mutex;
 
-use rusqlite::Connection;
+use dev_vault_core::sqlite::SqliteStore;
 use serde::Serialize;
+use tauri::Manager;
+
+const DB_FILE: &str = "devvault.db";
 
 /// Application state shared across Tauri commands.
 pub struct AppState {
-    /// SQLite connection. Phase 0 stub: an in-memory database; the real
-    /// file-backed database (optionally SQLCipher-encrypted) comes later.
-    pub db: Mutex<Connection>,
-}
-
-impl AppState {
-    fn new() -> Self {
-        let db = Connection::open_in_memory().expect("failed to open stub SQLite database");
-        Self {
-            db: Mutex::new(db),
-        }
-    }
+    pub store: Mutex<SqliteStore>,
 }
 
 /// Static info about the running app, returned to the UI.
@@ -32,7 +23,6 @@ pub struct AppInfo {
     pub platform: String,
 }
 
-/// Returns static app information. Stub command.
 #[tauri::command]
 fn app_info() -> AppInfo {
     AppInfo {
@@ -42,12 +32,10 @@ fn app_info() -> AppInfo {
     }
 }
 
-/// Checks that the SQLite stub is reachable. Stub command.
 #[tauri::command]
 fn health_check(state: tauri::State<'_, AppState>) -> Result<String, String> {
-    let db = state.db.lock().map_err(|e| e.to_string())?;
-    db.execute_batch("SELECT 1;")
-        .map_err(|e| e.to_string())?;
+    let store = state.store.lock().map_err(|e| e.to_string())?;
+    store.health_check().map_err(|e| e.to_string())?;
     Ok("ok".to_string())
 }
 
@@ -55,8 +43,26 @@ fn health_check(state: tauri::State<'_, AppState>) -> Result<String, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .manage(AppState::new())
-        .invoke_handler(tauri::generate_handler![app_info, health_check])
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            let store = SqliteStore::open(dir.join(DB_FILE))?;
+            app.manage(AppState {
+                store: Mutex::new(store),
+            });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            app_info,
+            health_check,
+            commands::list_cards,
+            commands::search_cards,
+            commands::get_card,
+            commands::create_card,
+            commands::update_card,
+            commands::delete_card,
+            commands::list_tags,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Dev Vault");
 }

@@ -1,71 +1,199 @@
 //! Domain types for Dev Vault cards.
-//!
-//! Phase 0: type definitions only. Persistence, validation, and business
-//! rules are not implemented yet.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-/// The kind of a card. Mirrors the sidebar sections of the UI.
+pub type Timestamp = DateTime<Utc>;
+
+/// Current time truncated to millisecond precision, matching what storage keeps.
+pub fn current_timestamp() -> Timestamp {
+    DateTime::from_timestamp_millis(Utc::now().timestamp_millis()).expect("valid timestamp")
+}
+
+/// The kind of a card. Also the discriminator used by the storage layer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CardKind {
-    Snippet,
+    Code,
     Command,
     Error,
     Doc,
     Checklist,
 }
 
-/// Backwards-friendly alias used by older call sites.
-pub type CardType = CardKind;
+impl CardKind {
+    pub const ALL: [CardKind; 5] = [
+        CardKind::Code,
+        CardKind::Command,
+        CardKind::Error,
+        CardKind::Doc,
+        CardKind::Checklist,
+    ];
 
-/// A tag attached to a card.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CardKind::Code => "code",
+            CardKind::Command => "command",
+            CardKind::Error => "error",
+            CardKind::Doc => "doc",
+            CardKind::Checklist => "checklist",
+        }
+    }
+}
+
+/// A tag as stored in the vault.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tag {
     pub id: String,
     pub name: String,
 }
 
-impl Tag {
-    pub fn new(name: impl Into<String>) -> Self {
-        Self {
-            id: String::new(),
-            name: name.into(),
-        }
-    }
-}
-
-/// A single vault card: a snippet, command, error/solution, doc, or checklist.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Card {
+pub struct CodeCard {
     pub id: String,
-    pub kind: CardKind,
     pub title: String,
     pub description: String,
-    /// Programming language (snippets) or shell (commands). Empty otherwise.
     pub language: String,
-    /// The card body: code, command text, error message, doc text, or list.
     pub code: String,
-    pub tags: Vec<Tag>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub tags: Vec<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommandEntry {
+    pub id: String,
+    pub title: String,
+    pub description: String,
+    pub command: String,
+    pub shell: String,
+    pub tags: Vec<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ErrorSolution {
+    pub id: String,
+    pub title: String,
+    pub description: String,
+    pub error_text: String,
+    pub solution: String,
+    pub tags: Vec<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DocLink {
+    pub id: String,
+    pub title: String,
+    pub description: String,
+    pub url: String,
+    pub notes: String,
+    pub tags: Vec<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChecklistItem {
+    pub id: String,
+    pub position: i64,
+    pub text: String,
+    pub done: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Checklist {
+    pub id: String,
+    pub title: String,
+    pub description: String,
+    pub items: Vec<ChecklistItem>,
+    pub tags: Vec<String>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+/// Any card in the vault.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Card {
+    Code(CodeCard),
+    Command(CommandEntry),
+    Error(ErrorSolution),
+    Doc(DocLink),
+    Checklist(Checklist),
 }
 
 impl Card {
-    /// Creates an empty card of the given kind. Phase 0 stub: no validation.
-    pub fn new(kind: CardKind, title: impl Into<String>) -> Self {
-        let now = Utc::now();
-        Self {
-            id: String::new(),
-            kind,
-            title: title.into(),
-            description: String::new(),
-            language: String::new(),
-            code: String::new(),
-            tags: Vec::new(),
-            created_at: now,
-            updated_at: now,
+    pub fn kind(&self) -> CardKind {
+        match self {
+            Card::Code(_) => CardKind::Code,
+            Card::Command(_) => CardKind::Command,
+            Card::Error(_) => CardKind::Error,
+            Card::Doc(_) => CardKind::Doc,
+            Card::Checklist(_) => CardKind::Checklist,
         }
     }
+
+    pub fn id(&self) -> &str {
+        match self {
+            Card::Code(c) => c.id.as_str(),
+            Card::Command(c) => c.id.as_str(),
+            Card::Error(c) => c.id.as_str(),
+            Card::Doc(c) => c.id.as_str(),
+            Card::Checklist(c) => c.id.as_str(),
+        }
+    }
+
+    pub fn tags(&self) -> &[String] {
+        match self {
+            Card::Code(c) => c.tags.as_slice(),
+            Card::Command(c) => c.tags.as_slice(),
+            Card::Error(c) => c.tags.as_slice(),
+            Card::Doc(c) => c.tags.as_slice(),
+            Card::Checklist(c) => c.tags.as_slice(),
+        }
+    }
+
+    pub fn tags_mut(&mut self) -> &mut Vec<String> {
+        match self {
+            Card::Code(c) => &mut c.tags,
+            Card::Command(c) => &mut c.tags,
+            Card::Error(c) => &mut c.tags,
+            Card::Doc(c) => &mut c.tags,
+            Card::Checklist(c) => &mut c.tags,
+        }
+    }
+
+    pub fn created_at(&self) -> Timestamp {
+        match self {
+            Card::Code(c) => c.created_at,
+            Card::Command(c) => c.created_at,
+            Card::Error(c) => c.created_at,
+            Card::Doc(c) => c.created_at,
+            Card::Checklist(c) => c.created_at,
+        }
+    }
+
+    pub fn updated_at(&self) -> Timestamp {
+        match self {
+            Card::Code(c) => c.updated_at,
+            Card::Command(c) => c.updated_at,
+            Card::Error(c) => c.updated_at,
+            Card::Doc(c) => c.updated_at,
+            Card::Checklist(c) => c.updated_at,
+        }
+    }
+}
+
+/// Query filter for listing and searching cards. Empty fields match everything.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CardFilter {
+    pub kind: Option<CardKind>,
+    /// Case-insensitive substring match over the searchable text fields.
+    pub text: Option<String>,
+    /// Tag name, case-insensitive.
+    pub tag: Option<String>,
 }
