@@ -1,0 +1,93 @@
+/** Small DOM helpers. All user text is set through `textContent`, never `innerHTML`. */
+
+type Child = Node | string | null | undefined | false;
+
+interface ElOptions {
+  className?: string;
+  text?: string;
+  attrs?: Record<string, string>;
+}
+
+export function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  options: ElOptions = {},
+  children: Child[] = [],
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (options.className) node.className = options.className;
+  if (options.text !== undefined) node.textContent = options.text;
+  for (const [name, value] of Object.entries(options.attrs ?? {})) {
+    node.setAttribute(name, value);
+  }
+  for (const child of children) {
+    if (child) node.append(child);
+  }
+  return node;
+}
+
+export function chipList(tags: string[]): HTMLElement {
+  return el(
+    "div",
+    { className: "chips" },
+    tags.map((name) => el("span", { className: "chip", text: name })),
+  );
+}
+
+export function languageBadge(language: string): HTMLElement {
+  return el("span", { className: "badge", text: language || "plaintext" });
+}
+
+// Stack of close handlers for open modals. Escape closes the top-most one.
+const modalStack: Array<() => void> = [];
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && modalStack.length > 0) {
+    modalStack[modalStack.length - 1]();
+  }
+});
+
+export interface ModalHandle {
+  body: HTMLElement;
+  close: () => void;
+}
+
+export function openModal(
+  title: string,
+  options: { wide?: boolean } = {},
+): ModalHandle {
+  const body = el("div", { className: "modal-body" });
+  const closeButton = el("button", {
+    className: "btn ghost",
+    text: "Close",
+    attrs: { type: "button" },
+  });
+  const header = el("header", { className: "modal-header" }, [
+    el("h2", { text: title }),
+    closeButton,
+  ]);
+  const dialog = el(
+    "div",
+    { className: options.wide ? "modal modal-wide" : "modal", attrs: { role: "dialog", "aria-modal": "true" } },
+    [header, body],
+  );
+  const overlay = el("div", { className: "modal-overlay" }, [dialog]);
+
+  let closed = false;
+  const close = (): void => {
+    if (closed) return;
+    closed = true;
+    overlay.remove();
+    const index = modalStack.indexOf(close);
+    if (index >= 0) modalStack.splice(index, 1);
+  };
+
+  closeButton.addEventListener("click", close);
+  overlay.addEventListener("mousedown", (event) => {
+    if (event.target === overlay) close();
+  });
+
+  modalStack.push(close);
+  document.body.append(overlay);
+  closeButton.focus();
+  return { body, close };
+}
