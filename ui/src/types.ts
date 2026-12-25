@@ -63,3 +63,17 @@ export interface CardFilter {
   text?: string;
   tag?: string;
 }
+
+/** Mirrors the Rust `ImportReport` (camelCase). */
+export interface ImportReport {
+  imported: number;
+  updated: number;
+  skipped: number;
+  failed: string[];
+}
+
+/** Mirrors the Rust `Settings` (camelCase). `inboxPath` is null for the default folder. */
+export interface Settings {
+  inboxPath: string | null;
+  inboxAutoScan: boolean;
+}

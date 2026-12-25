@@ -334,6 +334,18 @@ impl CardRepository for SqliteStore {
         Ok(())
     }
 
+    fn upsert_all(&mut self, cards: &[Card]) -> CoreResult<()> {
+        let tx = self.conn.transaction()?;
+        for card in cards {
+            if update_row(&tx, card)? == 0 {
+                insert_row(&tx, card)?;
+            }
+            replace_children(&tx, card)?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     fn delete(&mut self, kind: CardKind, id: &str) -> CoreResult<()> {
         let sql = format!("DELETE FROM {} WHERE id = ?1", table(kind));
         let removed = self.conn.execute(&sql, params![id])?;

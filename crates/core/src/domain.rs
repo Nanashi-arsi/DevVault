@@ -147,6 +147,26 @@ impl Card {
         }
     }
 
+    pub fn title(&self) -> &str {
+        match self {
+            Card::Code(c) => c.title.as_str(),
+            Card::Command(c) => c.title.as_str(),
+            Card::Error(c) => c.title.as_str(),
+            Card::Doc(c) => c.title.as_str(),
+            Card::Checklist(c) => c.title.as_str(),
+        }
+    }
+
+    pub fn description(&self) -> &str {
+        match self {
+            Card::Code(c) => c.description.as_str(),
+            Card::Command(c) => c.description.as_str(),
+            Card::Error(c) => c.description.as_str(),
+            Card::Doc(c) => c.description.as_str(),
+            Card::Checklist(c) => c.description.as_str(),
+        }
+    }
+
     pub fn tags(&self) -> &[String] {
         match self {
             Card::Code(c) => c.tags.as_slice(),

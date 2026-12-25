@@ -5,6 +5,7 @@ import "./styles.css";
 import { el } from "./dom";
 import { mountHome } from "./home";
 import { mountKindSection } from "./kind-section";
+import { mountSettingsView } from "./settings-view";
 import { mountTagsView } from "./tags-view";
 
 const view = document.getElementById("view");
@@ -25,6 +26,7 @@ const MOUNTS: Record<string, Mount> = {
   docs: (root) => mountKindSection(root, "doc"),
   checklists: (root) => mountKindSection(root, "checklist"),
   tags: mountTagsView,
+  settings: mountSettingsView,
 };
 
 function showEmptyState(): void {

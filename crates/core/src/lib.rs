@@ -2,9 +2,11 @@
 
 pub mod domain;
 pub mod error;
+pub mod heuristics;
 pub mod markdown;
 pub mod repositories;
 pub mod sqlite;
+pub mod transfer;
 pub mod use_cases;
 
 pub use domain::{Card, CardFilter, CardKind, Tag};

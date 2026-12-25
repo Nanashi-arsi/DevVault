@@ -1,3 +1,4 @@
+import type { ImportReport, Settings } from "./types";
 import { invoke } from "@tauri-apps/api/core";
 import type { AnyCard, CardFilter, CardKind, Tag } from "./types";
 
@@ -30,4 +31,41 @@ export function deleteCard(kind: CardKind, id: string): Promise<void> {
 
 export function listTags(): Promise<Tag[]> {
   return invoke<Tag[]>("list_tags");
+}
+
+/** Writes every card and tag to a JSON backup file (format version 1). */
+export function exportJson(path: string): Promise<void> {
+  return invoke<void>("export_json", { path });
+}
+
+/** Writes one Markdown file per card into the folder. Returns the file count. */
+export function exportMarkdown(dir: string): Promise<number> {
+  return invoke<number>("export_markdown", { dir });
+}
+
+/** Imports a JSON backup. Cards are appended or updated by id. */
+export function importJson(path: string): Promise<ImportReport> {
+  return invoke<ImportReport>("import_json", { path });
+}
+
+/** Imports every .md and .json file in a folder, skipping duplicates. */
+export function importFolder(dir: string): Promise<ImportReport> {
+  return invoke<ImportReport>("import_folder", { dir });
+}
+
+export function scanInbox(): Promise<ImportReport> {
+  return invoke<ImportReport>("scan_inbox");
+}
+
+export function getSettings(): Promise<Settings> {
+  return invoke<Settings>("get_settings");
+}
+
+/** Sets the inbox folder. Pass null to return to the default folder. */
+export function setInboxPath(path: string | null): Promise<Settings> {
+  return invoke<Settings>("set_inbox_path", { path });
+}
+
+export function setInboxAutoScan(enabled: boolean): Promise<Settings> {
+  return invoke<Settings>("set_inbox_auto_scan", { enabled });
 }

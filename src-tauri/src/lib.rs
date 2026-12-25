@@ -1,10 +1,13 @@
 //! Dev Vault Tauri backend: app state, window setup, and command registration.
 
 pub mod commands;
+pub mod settings;
 
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 use dev_vault_core::sqlite::SqliteStore;
+use dev_vault_core::transfer;
 use serde::Serialize;
 use tauri::Manager;
 
@@ -13,6 +16,8 @@ const DB_FILE: &str = "devvault.db";
 /// Application state shared across Tauri commands.
 pub struct AppState {
     pub store: Mutex<SqliteStore>,
+    pub settings: Mutex<settings::Settings>,
+    pub data_dir: PathBuf,
 }
 
 /// Static info about the running app, returned to the UI.
@@ -43,12 +48,23 @@ fn health_check(state: tauri::State<'_, AppState>) -> Result<String, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            let store = SqliteStore::open(dir.join(DB_FILE))?;
+            let settings = settings::load(&dir);
+            let inbox = settings::inbox_dir(&dir, &settings);
+            let _ = std::fs::create_dir_all(&inbox);
+            let mut store = SqliteStore::open(dir.join(DB_FILE))?;
+            if settings.inbox_auto_scan {
+                if let Err(err) = transfer::import_folder(&mut store, &inbox) {
+                    eprintln!("inbox scan at startup failed: {err}");
+                }
+            }
             app.manage(AppState {
                 store: Mutex::new(store),
+                settings: Mutex::new(settings),
+                data_dir: dir,
             });
             Ok(())
         })
@@ -62,6 +78,14 @@ pub fn run() {
             commands::update_card,
             commands::delete_card,
             commands::list_tags,
+            commands::export_json,
+            commands::export_markdown,
+            commands::import_json,
+            commands::import_folder,
+            commands::scan_inbox,
+            commands::get_settings,
+            commands::set_inbox_path,
+            commands::set_inbox_auto_scan,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Dev Vault");
