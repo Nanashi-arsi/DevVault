@@ -69,3 +69,8 @@ export function setInboxPath(path: string | null): Promise<Settings> {
 export function setInboxAutoScan(enabled: boolean): Promise<Settings> {
   return invoke<Settings>("set_inbox_auto_scan", { enabled });
 }
+
+/** Saves the UI language ("en" or "ru") in settings.json. */
+export function setLanguage(language: string): Promise<Settings> {
+  return invoke<Settings>("set_language", { language });
+}

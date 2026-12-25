@@ -1,4 +1,5 @@
 import { el, languageBadge, openModal } from "./dom";
+import { t } from "./i18n";
 import type { CodeCard } from "./types";
 
 const COPY_FEEDBACK_MS = 1500;
@@ -16,20 +17,20 @@ export function showCode(card: CodeCard): void {
   );
   const code = el("pre", { className: "code-text" }, [el("code", { text: source })]);
 
-  const copyButton = el("button", { className: "btn primary", text: "Copy", attrs: { type: "button" } });
+  const copyButton = el("button", { className: "btn primary", text: t("action.copy"), attrs: { type: "button" } });
   copyButton.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(source);
-      copyButton.textContent = "Copied";
+      copyButton.textContent = t("action.copied");
     } catch {
-      copyButton.textContent = "Copy failed";
+      copyButton.textContent = t("action.copyFailed");
     }
     window.setTimeout(() => {
-      copyButton.textContent = "Copy";
+      copyButton.textContent = t("action.copy");
     }, COPY_FEEDBACK_MS);
   });
 
-  const closeButton = el("button", { className: "btn ghost", text: "Close", attrs: { type: "button" } });
+  const closeButton = el("button", { className: "btn ghost", text: t("action.close"), attrs: { type: "button" } });
   closeButton.addEventListener("click", () => modal.close());
 
   modal.body.append(

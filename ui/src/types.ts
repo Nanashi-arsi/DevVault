@@ -74,6 +74,7 @@ export interface ImportReport {
 
 /** Mirrors the Rust `Settings` (camelCase). `inboxPath` is null for the default folder. */
 export interface Settings {
+  language: string;
   inboxPath: string | null;
   inboxAutoScan: boolean;
 }

@@ -1,19 +1,20 @@
 # Dev Vault — Agent State
 
 ## Phase
-Phase 4 — Markdown/JSON import-export, inbox, auto-tags. Awaiting review.
+Phase 5 — RU/EN i18n, global search, hotkeys, settings. Awaiting review.
 
 ## Known facts
-- JSON backup v1: import validates all cards, then upserts by id in one transaction.
-- Markdown folder export; folder import of .md/.json, deduplicated by content hash.
-- Heuristics: shell fence or `$` line → command; error signal → error; fence → code; checklist; URL → doc.
-- Auto-tags (language and keywords) only when frontmatter has no tags. User tags are kept.
-- Inbox: app data `inbox` unless changed. Settings in `settings.json`. Optional startup scan.
-- DB schema unchanged (user_version 1). Added Tauri dialog plugin.
-- `npm run build` passes. Cargo unavailable: Rust not compiled or tested.
+- i18n: `ui/src/i18n.ts` holds EN and RU dictionaries (typed keys, `{name}` placeholders, no plurals).
+- Language saved as `language` in settings.json (default "en"). Switch applies at once and re-renders the view.
+- Global search: top bar, Ctrl+K. Matches title, description, code, and tags across all kinds. Enter opens detail.
+- Hotkeys: Ctrl+K search, Ctrl+N new card in the open section, Ctrl+S save in a form, Esc closes.
+- The "Language" nav item was removed; the language switch lives in Settings.
+- Theme: dark only. No theme switch added yet.
+- DB schema unchanged. `npm run build` passes. Cargo unavailable: Rust not compiled.
 
 ## Open questions
-- No i18n layer yet; Settings uses English. Move inbox files to a done folder?
+- Core error messages (import failures) are still English; they are not translated.
+- Add a compact density option?
 
 ## Next step
-Run `cargo test` and `cargo tauri dev` on Windows; import a real folder; re-scan inbox.
+`cargo test` and `cargo tauri dev` on Windows; check RU layout widths and search keyboard flow.

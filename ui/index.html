@@ -4,28 +4,43 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dev Vault</title>
-      </head>
+  </head>
   <body>
     <div id="app" class="app">
       <aside class="sidebar">
-        <div class="brand">Dev Vault</div>
+        <div class="brand" data-i18n="brand.name">Dev Vault</div>
         <nav class="nav">
-          <a href="#" class="nav-item" data-view="home">Home</a>
-          <a href="#" class="nav-item" data-view="databases">Databases</a>
-          <a href="#" class="nav-item" data-view="code">Code</a>
-          <a href="#" class="nav-item" data-view="commands">Commands</a>
-          <a href="#" class="nav-item" data-view="ideas">Ideas</a>
-          <a href="#" class="nav-item" data-view="errors">Errors</a>
-          <a href="#" class="nav-item" data-view="docs">Docs</a>
-          <a href="#" class="nav-item" data-view="checklists">Checklists</a>
-          <a href="#" class="nav-item" data-view="tags">Tags</a>
+          <a href="#" class="nav-item" data-view="home" data-i18n="nav.home">Home</a>
+          <a href="#" class="nav-item" data-view="databases" data-i18n="nav.databases">Databases</a>
+          <a href="#" class="nav-item" data-view="code" data-i18n="nav.code">Code</a>
+          <a href="#" class="nav-item" data-view="commands" data-i18n="nav.commands">Commands</a>
+          <a href="#" class="nav-item" data-view="ideas" data-i18n="nav.ideas">Ideas</a>
+          <a href="#" class="nav-item" data-view="errors" data-i18n="nav.errors">Errors</a>
+          <a href="#" class="nav-item" data-view="docs" data-i18n="nav.docs">Docs</a>
+          <a href="#" class="nav-item" data-view="checklists" data-i18n="nav.checklists">Checklists</a>
+          <a href="#" class="nav-item" data-view="tags" data-i18n="nav.tags">Tags</a>
         </nav>
         <div class="sidebar-footer">
-          <a href="#" class="nav-item" data-view="settings">Settings</a>
-          <a href="#" class="nav-item" data-view="language">Language</a>
+          <a href="#" class="nav-item" data-view="settings" data-i18n="nav.settings">Settings</a>
         </div>
       </aside>
-      <main class="content" id="view"></main>
+      <div class="workspace">
+        <header class="topbar">
+          <div class="search-box">
+            <input
+              id="global-search"
+              class="search search-input"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              data-i18n-placeholder="search.placeholder"
+              data-i18n-aria="search.placeholder"
+            />
+            <div id="search-results" class="search-results" role="listbox" hidden></div>
+          </div>
+        </header>
+        <main class="content" id="view"></main>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

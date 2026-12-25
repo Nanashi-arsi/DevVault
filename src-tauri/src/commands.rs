@@ -114,3 +114,14 @@ pub fn set_inbox_auto_scan(state: State<'_, AppState>, enabled: bool) -> CmdResu
     settings::save(&state.data_dir, &settings)?;
     Ok(settings.clone())
 }
+
+#[tauri::command]
+pub fn set_language(state: State<'_, AppState>, language: String) -> CmdResult<Settings> {
+    if !settings::SUPPORTED_LANGUAGES.contains(&language.as_str()) {
+        return Err(format!("unsupported language: {language}"));
+    }
+    let mut settings = state.settings.lock().map_err(to_message)?;
+    settings.language = language;
+    settings::save(&state.data_dir, &settings)?;
+    Ok(settings.clone())
+}

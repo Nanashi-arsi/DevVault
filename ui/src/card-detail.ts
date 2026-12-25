@@ -1,6 +1,7 @@
 import { deleteCard } from "./api";
 import { openCardForm } from "./card-form";
 import { button, chipList, el, openModal } from "./dom";
+import { t } from "./i18n";
 import { formatDate } from "./format";
 import { configFor } from "./kinds";
 import type { AnyCard } from "./types";
@@ -13,19 +14,19 @@ export function openCardDetail(card: AnyCard, onChanged: () => void): void {
   const badgeText = config.badge(card);
   const meta = el("div", { className: "meta" }, [
     badgeText ? el("span", { className: "badge", text: badgeText }) : null,
-    el("span", { className: "muted", text: `Updated ${formatDate(card.updated_at)}` }),
+    el("span", { className: "muted", text: t("detail.updated", { date: formatDate(card.updated_at) }) }),
   ]);
   const description = el("p", {
     className: "detail-description",
-    text: card.description || "No description.",
+    text: card.description || t("detail.noDescription"),
   });
   const errorLine = el("p", { className: "form-error" });
 
-  const deleteButton = button("Delete", "btn danger", () => {
+  const deleteButton = button(t("action.delete"), "btn danger", () => {
     // Two-step confirmation without a native dialog.
     if (deleteButton.dataset.armed !== "true") {
       deleteButton.dataset.armed = "true";
-      deleteButton.textContent = "Confirm delete";
+      deleteButton.textContent = t("action.confirmDelete");
       return;
     }
     deleteButton.disabled = true;
@@ -38,10 +39,10 @@ export function openCardDetail(card: AnyCard, onChanged: () => void): void {
         errorLine.textContent = String(error);
         deleteButton.disabled = false;
         deleteButton.dataset.armed = "";
-        deleteButton.textContent = "Delete";
+        deleteButton.textContent = t("action.delete");
       });
   });
-  const editButton = button("Edit", "btn ghost", () => {
+  const editButton = button(t("action.edit"), "btn ghost", () => {
     modal.close();
     openCardForm(card.kind, card, onChanged);
   });

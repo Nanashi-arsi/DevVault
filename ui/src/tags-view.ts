@@ -1,6 +1,7 @@
 import { listCards, listTags } from "./api";
 import { openCardDetail } from "./card-detail";
 import { el } from "./dom";
+import { t } from "./i18n";
 import { cardTile } from "./kind-section";
 import type { AnyCard } from "./types";
 
@@ -8,13 +9,13 @@ import type { AnyCard } from "./types";
 export function mountTagsView(root: HTMLElement): void {
   let selected: string | null = null;
 
-  const list = el("div", { className: "tag-list", attrs: { "aria-label": "Tags" } });
+  const list = el("div", { className: "tag-list", attrs: { "aria-label": t("nav.tags") } });
   const resultsTitle = el("h2", { className: "section-subtitle" });
   const status = el("p", { className: "form-error" });
   const results = el("div", { className: "card-grid" });
 
   root.replaceChildren(
-    el("header", { className: "section-header" }, [el("h1", { text: "Tags" })]),
+    el("header", { className: "section-header" }, [el("h1", { text: t("nav.tags") })]),
     el("div", { className: "tags-layout" }, [
       list,
       el("section", { className: "tag-results" }, [resultsTitle, status, results]),
@@ -40,7 +41,7 @@ export function mountTagsView(root: HTMLElement): void {
 
       list.replaceChildren(
         ...(visible.length === 0
-          ? [el("p", { className: "muted", text: "No tags yet." })]
+          ? [el("p", { className: "muted", text: t("tags.none") })]
           : visible.map((tag) => {
               const active = tag.name === selected;
               const row = el(
@@ -63,7 +64,7 @@ export function mountTagsView(root: HTMLElement): void {
       if (selected === null) {
         resultsTitle.textContent = "";
         results.replaceChildren(
-          el("div", { className: "empty" }, [el("p", { text: "Select a tag to see its cards." })]),
+          el("div", { className: "empty" }, [el("p", { text: t("tags.selectPrompt") })]),
         );
         return;
       }
@@ -72,11 +73,11 @@ export function mountTagsView(root: HTMLElement): void {
       const matches = await listCards({ tag: selected });
       results.replaceChildren(
         ...(matches.length === 0
-          ? [el("div", { className: "empty" }, [el("p", { text: "No cards carry this tag." })])]
+          ? [el("div", { className: "empty" }, [el("p", { text: t("tags.noCards") })])]
           : matches.map((card) => cardTile(card, onOpen, true))),
       );
     } catch (error) {
-      status.textContent = `Could not load tags: ${String(error)}`;
+      status.textContent = t("error.load", { error: String(error) });
     }
   }
 
