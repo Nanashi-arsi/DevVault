@@ -1,24 +1,25 @@
 # Dev Vault — Agent State
 
 ## Phase
-Phase 0 — Tauri 2 skeleton complete (no features). Awaiting user confirmation.
+Phase 1 — domain, SQLite schema, repositories, use cases, commands, tests. Awaiting review.
 
 ## Last commit
-Phase 0: Dev Vault Tauri skeleton (pending push at time of writing).
+Phase 1: Dev Vault domain, SQLite schema, repositories, commands (on top of 6ae8a37 Phase 0 skeleton).
 
 ## Known facts
-- Stack: Rust workspace (crates/core, src-tauri) + Vanilla TS/CSS UI (ui/, Vite).
-- Core: domain types, repository traits, use-case stubs, Markdown stubs.
-- Tauri 2 backend: app_info + health_check commands, in-memory SQLite stub (rusqlite bundled).
-- Capability "default": core:default only. No network/http plugins. No AI/ML deps.
-- UI: dark theme (#0F1115 / #161A20 / #4F9CF9 / #E6EAF0), 220px sidebar, "Dev Vault" empty state.
-- `npm run build` in ui/ passes (tsc + vite).
-- Rust/cargo NOT installed in sandbox; Rust code verified by static review only.
-- Icons are placeholders; icon.icns is a PNG copy (regenerate with `cargo tauri icon` on macOS).
+- Card model: enum Card { Code, Command, Error, Doc, Checklist } with per-kind structs; Checklist owns items.
+- Tags: normalized to lowercase/trimmed/deduped in use cases; stored globally in `tag` (NOCASE unique).
+- card_tag is polymorphic (card_kind + card_id); AFTER DELETE triggers clean links per card table.
+- Storage: rusqlite bundled, FK ON, WAL (file DBs), schema versioned via PRAGMA user_version (v1).
+- Search: case-insensitive LIKE over text fields with escaped wildcards; checklist also searches items.
+- Repository writes run in transactions; CHECK/FK/UNIQUE violations map to CoreError::Validation.
+- Tauri commands: list/search/get/create/update/delete cards, list_tags. DB file in app_data_dir/devvault.db.
+- Tests: crates/core/tests/{repository,use_cases}.rs against in-memory SQLite.
+- Cargo/rustc NOT available in sandbox: Phase 1 verified by static review only (brace balance, symbol grep).
 
 ## Open questions
-- Cargo.lock not generated (no cargo in sandbox); generate on first `cargo check`.
-- Confirm Phase 1 scope before any domain/DB/UI feature work.
+- Run `cargo test -p dev-vault-core` and `cargo check` on a machine with Rust; commit Cargo.lock.
+- Markdown import/export and inbox import are not in Phase 1.
 
 ## Next step
-Run `cargo check` / `cargo tauri dev` on a machine with Rust; then await confirmation for Phase 1.
+Compile and run tests locally; fix any compile errors; then confirm Phase 2 scope (UI wiring).
