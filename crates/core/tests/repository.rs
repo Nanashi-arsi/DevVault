@@ -125,7 +125,7 @@ fn all_kinds_roundtrip() {
         code("a", "snippet", "x", &[]),
         command("b", "cmd", "git status", &["git"]),
         error("c", "err", "E0382 moved value", &["rust"]),
-        doc("d", "docs", "https://example.com", &[]),
+        doc("d", "docs", "https://example.com"),
         checklist("e", "release", &["build", "tag"], &["ops"]),
     ];
     for card in &cards {
