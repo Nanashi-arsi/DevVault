@@ -3,6 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import * as api from "./api";
 import { button, el } from "./dom";
 import { getLang, type Lang, setLang, t } from "./i18n";
+import { applyMotion, systemPrefersReduce } from "./motion";
 import { securitySection } from "./security-section";
 import type { AppInfo, ImportReport, SecurityStatus, Settings } from "./types";
 
@@ -18,6 +19,12 @@ export function mountSettingsView(root: HTMLElement): void {
   const inboxPath = el("p", { className: "settings-path" });
   const autoScan = el("input", { className: "t-toggle", attrs: { type: "checkbox", id: "inbox-auto-scan" } });
   const languageButtons = new Map<Lang, HTMLButtonElement>();
+
+  const reduceMotion = el("input", { className: "t-toggle", attrs: { type: "checkbox", id: "reduce-motion" } });
+
+  function renderMotion(settings: Settings): void {
+    reduceMotion.checked = settings.reduceMotion ?? systemPrefersReduce();
+  }
 
   function setStatus(text: string): void {
     status.classList.remove("is-open");
@@ -169,6 +176,8 @@ export function mountSettingsView(root: HTMLElement): void {
     el("section", { className: "settings-section" }, [
       el("h2", { text: t("settings.theme") }),
       el("p", { className: "muted", text: t("settings.themeDark") }),
+      el("label", { className: "check-row" }, [reduceMotion, el("span", { text: t("settings.reduceMotion") })]),
+      el("p", { className: "muted", text: t("settings.reduceMotionHint") }),
     ]),
     el("section", { className: "settings-section" }, [
       el("h2", { text: t("settings.shortcuts") }),
@@ -194,7 +203,18 @@ export function mountSettingsView(root: HTMLElement): void {
   );
 
   renderLanguage();
-  run(async () => renderInbox(await api.getSettings()));
+  run(async () => {
+    const settings = await api.getSettings();
+    renderInbox(settings);
+    renderMotion(settings);
+  });
+  reduceMotion.addEventListener("change", () =>
+    run(async () => {
+      const settings = await api.setReduceMotion(reduceMotion.checked);
+      applyMotion(settings.reduceMotion);
+      renderMotion(settings);
+    }),
+  );
   run(async () => {
     const info: AppInfo = await api.appInfo();
     aboutText.textContent = t("about.version", { version: info.version });

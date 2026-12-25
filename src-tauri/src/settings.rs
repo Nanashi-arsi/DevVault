@@ -18,6 +18,8 @@ pub struct Settings {
     pub inbox_auto_scan: bool,
     /// The database file is SQLCipher-encrypted and needs a passphrase at start.
     pub encrypted: bool,
+    /// In-app "Reduce motion" override. `None` follows the system `prefers-reduced-motion` setting.
+    pub reduce_motion: Option<bool>,
 }
 
 impl Default for Settings {
@@ -27,6 +29,7 @@ impl Default for Settings {
             inbox_path: None,
             inbox_auto_scan: false,
             encrypted: false,
+            reduce_motion: None,
         }
     }
 }

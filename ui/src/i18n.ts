@@ -133,6 +133,8 @@ const EN = {
   "about.title": "About",
   "about.description": "Offline developer second brain. Keep code, commands, error fixes, docs, and checklists on your machine. No accounts, no cloud, no network access.",
   "about.byline": "By Nanashi-Arsi",
+  "settings.reduceMotion": "Reduce motion",
+  "settings.reduceMotionHint": "Turns off animated transitions. Follows the system setting until you change it.",
   "about.version": "Version {version}",
 } as const;
 
@@ -269,6 +271,8 @@ const RU: Record<MessageKey, string> = {
   "about.title": "О программе",
   "about.description": "Офлайн-хранилище знаний разработчика. Храните код, команды, исправления ошибок, документацию и чеклисты на своём компьютере. Без аккаунтов, без облака и без доступа к сети.",
   "about.byline": "By Nanashi-Arsi",
+  "settings.reduceMotion": "Уменьшить движение",
+  "settings.reduceMotionHint": "Отключает анимированные переходы. Пока настройка не изменена, используется системная.",
   "about.version": "Версия {version}",
 };
 

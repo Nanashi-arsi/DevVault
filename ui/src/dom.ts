@@ -1,6 +1,7 @@
 /** Small DOM helpers. All user text is set through `textContent`, never `innerHTML`. */
 
 import { t } from "./i18n";
+import { isReduceMotion } from "./motion";
 
 type Child = Node | string | null | undefined | false;
 
@@ -62,9 +63,7 @@ const modalStack: Array<() => void> = [];
 
 const MODAL_CLOSE_MS = 150;
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && modalStack.length > 0) {
@@ -105,7 +104,7 @@ export function openModal(title: string, options: { wide?: boolean } = {}): Moda
     dialog.classList.remove("is-open");
     overlay.classList.add("is-closing");
     dialog.classList.add("is-closing");
-    window.setTimeout(() => overlay.remove(), prefersReducedMotion() ? 0 : MODAL_CLOSE_MS);
+    window.setTimeout(() => overlay.remove(), isReduceMotion() ? 0 : MODAL_CLOSE_MS);
   };
 
   closeButton.addEventListener("click", close);

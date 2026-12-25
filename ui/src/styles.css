@@ -517,7 +517,7 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  html:not([data-motion="full"]) * {
     transition: none !important;
   }
 }
@@ -1093,28 +1093,52 @@ h3 {
   transition: none;
 }
 
+/* Reduce motion: the in-app setting (html[data-motion]) wins; the system query is the fallback */
+
+html[data-motion="reduce"] .t-overlay,
+html[data-motion="reduce"] .t-modal,
+html[data-motion="reduce"] .t-toast,
+html[data-motion="reduce"] .check-row input[type="checkbox"].t-toggle,
+html[data-motion="reduce"] .check-row input[type="checkbox"].t-toggle::after,
+html[data-motion="reduce"] .icon-swap svg,
+html[data-motion="reduce"] .content,
+html[data-motion="reduce"] .card-tile {
+  transition: none !important;
+}
+html[data-motion="reduce"] .t-modal,
+html[data-motion="reduce"] .t-modal.is-closing,
+html[data-motion="reduce"] .t-toast,
+html[data-motion="reduce"] .content.is-entering,
+html[data-motion="reduce"] .card-tile:hover {
+  transform: none !important;
+}
+html[data-motion="reduce"] .t-toast,
+html[data-motion="reduce"] .t-toast.is-open,
+html[data-motion="reduce"] .content.is-entering {
+  filter: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .t-overlay,
-  .t-modal,
-  .t-toast,
-  .t-toggle,
-  .t-toggle::after,
-  .icon-swap svg,
-  .content,
-  .card-tile {
+  html:not([data-motion="full"]) .t-overlay,
+  html:not([data-motion="full"]) .t-modal,
+  html:not([data-motion="full"]) .t-toast,
+  html:not([data-motion="full"]) .check-row input[type="checkbox"].t-toggle,
+  html:not([data-motion="full"]) .check-row input[type="checkbox"].t-toggle::after,
+  html:not([data-motion="full"]) .icon-swap svg,
+  html:not([data-motion="full"]) .content,
+  html:not([data-motion="full"]) .card-tile {
     transition: none !important;
   }
-
-  .t-modal,
-  .t-modal.is-closing,
-  .t-toast,
-  .content.is-entering {
+  html:not([data-motion="full"]) .t-modal,
+  html:not([data-motion="full"]) .t-modal.is-closing,
+  html:not([data-motion="full"]) .t-toast,
+  html:not([data-motion="full"]) .content.is-entering,
+  html:not([data-motion="full"]) .card-tile:hover {
     transform: none !important;
   }
-
-  .t-toast,
-  .t-toast.is-open,
-  .content.is-entering {
+  html:not([data-motion="full"]) .t-toast,
+  html:not([data-motion="full"]) .t-toast.is-open,
+  html:not([data-motion="full"]) .content.is-entering {
     filter: none !important;
   }
 }

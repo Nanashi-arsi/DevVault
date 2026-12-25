@@ -77,6 +77,8 @@ export interface Settings {
   language: string;
   inboxPath: string | null;
   inboxAutoScan: boolean;
+  /** Explicit in-app override; null follows the system setting. */
+  reduceMotion: boolean | null;
 }
 
 /** Mirrors the Rust `AppInfo`. */

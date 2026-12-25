@@ -4,6 +4,7 @@ import "./styles.css";
 
 import { openCardDetail } from "./card-detail";
 import { el } from "./dom";
+import { applyMotion } from "./motion";
 import { getSecurityStatus, getSettings } from "./api";
 import { mountHome } from "./home";
 import { mountLockView } from "./lock-view";
@@ -112,8 +113,10 @@ async function start(): Promise<void> {
   try {
     const settings = await getSettings();
     setLang(isLang(settings.language) ? settings.language : "en");
+    applyMotion(settings.reduceMotion);
   } catch {
     setLang("en");
+    applyMotion(null);
   }
   translateDocument();
   const security = await getSecurityStatus().catch(() => null);

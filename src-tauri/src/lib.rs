@@ -106,6 +106,7 @@ pub fn run() {
             commands::set_inbox_path,
             commands::set_inbox_auto_scan,
             commands::set_language,
+            commands::set_reduce_motion,
             security::get_security_status,
             security::unlock,
             security::enable_encryption,

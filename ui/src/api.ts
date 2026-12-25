@@ -75,6 +75,11 @@ export function setLanguage(language: string): Promise<Settings> {
   return invoke<Settings>("set_language", { language });
 }
 
+/** Saves the in-app "Reduce motion" override. */
+export function setReduceMotion(enabled: boolean): Promise<Settings> {
+  return invoke<Settings>("set_reduce_motion", { enabled });
+}
+
 /** Application name, version, and platform. */
 export function appInfo(): Promise<AppInfo> {
   return invoke<AppInfo>("app_info");
