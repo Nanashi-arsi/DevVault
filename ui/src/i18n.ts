@@ -131,7 +131,8 @@ const EN = {
   "security.tooShort": "Use at least 8 characters.",
   "settings.security": "Security",
   "about.title": "About",
-  "about.tagline": "Offline developer second brain.",
+  "about.description": "Offline developer second brain. Keep code, commands, error fixes, docs, and checklists on your machine. No accounts, no cloud, no network access.",
+  "about.byline": "By Nanashi-Arsi",
   "about.version": "Version {version}",
 } as const;
 
@@ -266,7 +267,8 @@ const RU: Record<MessageKey, string> = {
   "security.tooShort": "Нужно не меньше 8 символов.",
   "settings.security": "Безопасность",
   "about.title": "О программе",
-  "about.tagline": "Офлайн-хранилище знаний разработчика.",
+  "about.description": "Офлайн-хранилище знаний разработчика. Храните код, команды, исправления ошибок, документацию и чеклисты на своём компьютере. Без аккаунтов, без облака и без доступа к сети.",
+  "about.byline": "By Nanashi-Arsi",
   "about.version": "Версия {version}",
 };
 

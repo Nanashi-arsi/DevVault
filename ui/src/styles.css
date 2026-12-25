@@ -879,3 +879,8 @@ textarea {
   border-left: 3px solid var(--danger);
   font-size: 13px;
 }
+
+.about-byline {
+  margin-top: 8px;
+  font-size: 12px;
+}

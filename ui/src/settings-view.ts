@@ -185,7 +185,8 @@ export function mountSettingsView(root: HTMLElement): void {
       el("h2", { text: t("about.title") }),
       el("p", { text: t("brand.name") }),
       aboutText,
-      el("p", { className: "muted", text: t("about.tagline") }),
+      el("p", { className: "muted", text: t("about.description") }),
+      el("p", { className: "muted about-byline", text: t("about.byline") }),
     ]),
   );
 
