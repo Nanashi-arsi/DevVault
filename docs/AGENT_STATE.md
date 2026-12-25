@@ -1,24 +1,23 @@
 # Dev Vault — Agent State
 
 ## Phase
-Phase 3 — Commands, Errors, Docs, Checklists, Tags, Home sections. Awaiting review.
+Phase 4 — Markdown/JSON import-export, inbox folder, auto-tags. Awaiting review.
 
 ## Last commit
-Phase 3: Commands, Errors, Docs, Checklists, Tags, Home sections (on top of e2a1808).
+Phase 4 commit (on top of c77f5ed).
 
 ## Known facts
-- Backend unchanged: generic commands take the Card enum and filter by kind, so all five kinds work.
-- UI kind registry (ui/src/kinds.ts) defines label, fields, summary, badge, details, and actions per kind.
-- Shared list (kind-section.ts), form (card-form.ts), and detail (card-detail.ts) serve every kind.
-- Home: counts per kind (one listCards call) and 8 recent cards. Tags: counts computed in the UI from cards.
-- Checklist: items edited one per line; ticking a box saves immediately via update_card.
-- Nav gained a "Commands" item. Databases, Ideas, Settings, Language remain empty states.
-- `npm run build` passes (strict tsc + Vite). Cargo not available: Rust side not compiled here.
+- JSON backup v1 (`formatVersion: 1`): import validates everything, then upserts by id in one transaction.
+- Markdown folder export/import (.md and .json); duplicates skipped by content hash (FNV-1a).
+- Heuristics: shell fence or `$` line → command; error signal → error; other fence → code; checklist; URL → doc.
+- Auto-tags (language and keywords) only when frontmatter has no tags. User tags are never rewritten.
+- Inbox: app data `inbox` folder unless changed. Settings in `settings.json`. Optional startup scan. Files stay in place.
+- DB schema unchanged (user_version 1). Added Tauri dialog plugin for pickers.
+- `npm run build` passes. Cargo unavailable: Rust not compiled or tested.
 
 ## Open questions
-- Confirm the added "Commands" nav item (sidebar spec listed Ideas, not Commands).
-- Tag counts are computed client-side; add a core query if vaults grow large.
-- Commit hook appends a bot Co-authored-by trailer; decide whether to remove it.
+- No i18n layer exists; Settings uses English strings for now.
+- Should inbox files move to a done folder after import?
 
 ## Next step
-Run `cargo tauri dev` for a visual pass across sections; then confirm Phase 4 scope.
+`cargo test` and `cargo tauri dev` on Windows; import a real Markdown folder; re-scan inbox.

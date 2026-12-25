@@ -61,8 +61,8 @@ fn base_mut(card: &mut Card) -> Base<'_> {
     }
 }
 
-/// Trims text, normalizes tags, validates checklist items, and stamps `updated_at`.
-fn prepare(card: &mut Card, now: Timestamp) -> CoreResult<()> {
+/// Trims text, normalizes tags, and validates checklist items. Timestamps are left untouched.
+pub fn normalize_card(card: &mut Card) -> CoreResult<()> {
     {
         let b = base_mut(card);
         let title = b.title.trim().to_string();
@@ -73,7 +73,6 @@ fn prepare(card: &mut Card, now: Timestamp) -> CoreResult<()> {
         *b.description = b.description.trim().to_string();
         let tags = normalize_tags(&*b.tags);
         *b.tags = tags;
-        *b.updated_at = now;
     }
     if let Card::Checklist(list) = card {
         for (index, item) in list.items.iter_mut().enumerate() {
@@ -89,6 +88,13 @@ fn prepare(card: &mut Card, now: Timestamp) -> CoreResult<()> {
             item.position = index as i64;
         }
     }
+    Ok(())
+}
+
+/// Normalizes a card and stamps `updated_at`.
+fn prepare(card: &mut Card, now: Timestamp) -> CoreResult<()> {
+    normalize_card(card)?;
+    *base_mut(card).updated_at = now;
     Ok(())
 }
 

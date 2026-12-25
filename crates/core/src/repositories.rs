@@ -15,6 +15,8 @@ pub trait CardRepository {
     fn get(&self, kind: CardKind, id: &str) -> CoreResult<Option<Card>>;
     /// Lists cards matching the filter, most recently updated first.
     fn list(&self, filter: &CardFilter) -> CoreResult<Vec<Card>>;
+    /// Inserts new cards or replaces existing ones (matched by kind and id) in one transaction.
+    fn upsert_all(&mut self, cards: &[Card]) -> CoreResult<()>;
 
     fn search(&self, text: &str) -> CoreResult<Vec<Card>> {
         self.list(&CardFilter {
