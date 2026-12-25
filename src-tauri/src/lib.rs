@@ -1,9 +1,10 @@
 //! Dev Vault Tauri backend: app state, window setup, and command registration.
 
 pub mod commands;
+pub mod security;
 pub mod settings;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use dev_vault_core::sqlite::SqliteStore;
@@ -11,11 +12,12 @@ use dev_vault_core::transfer;
 use serde::Serialize;
 use tauri::Manager;
 
-const DB_FILE: &str = "devvault.db";
+pub const DB_FILE: &str = "devvault.db";
 
 /// Application state shared across Tauri commands.
+/// `store` is `None` while an encrypted database is locked.
 pub struct AppState {
-    pub store: Mutex<SqliteStore>,
+    pub store: Mutex<Option<SqliteStore>>,
     pub settings: Mutex<settings::Settings>,
     pub data_dir: PathBuf,
 }
@@ -39,9 +41,22 @@ fn app_info() -> AppInfo {
 
 #[tauri::command]
 fn health_check(state: tauri::State<'_, AppState>) -> Result<String, String> {
-    let store = state.store.lock().map_err(|e| e.to_string())?;
+    let guard = state.store.lock().map_err(|e| e.to_string())?;
+    let store = guard.as_ref().ok_or_else(|| commands::LOCKED.to_string())?;
     store.health_check().map_err(|e| e.to_string())?;
     Ok("ok".to_string())
+}
+
+/// Imports the inbox folder when auto-scan is on. Errors are logged, not fatal.
+pub(crate) fn run_startup_scan(store: &mut SqliteStore, settings: &settings::Settings, data_dir: &Path) {
+    if !settings.inbox_auto_scan {
+        return;
+    }
+    let inbox = settings::inbox_dir(data_dir, settings);
+    let _ = std::fs::create_dir_all(&inbox);
+    if let Err(err) = transfer::import_folder(store, &inbox) {
+        eprintln!("inbox scan at startup failed: {err}");
+    }
 }
 
 /// Builds and runs the Tauri application.
@@ -55,12 +70,16 @@ pub fn run() {
             let settings = settings::load(&dir);
             let inbox = settings::inbox_dir(&dir, &settings);
             let _ = std::fs::create_dir_all(&inbox);
-            let mut store = SqliteStore::open(dir.join(DB_FILE))?;
-            if settings.inbox_auto_scan {
-                if let Err(err) = transfer::import_folder(&mut store, &inbox) {
-                    eprintln!("inbox scan at startup failed: {err}");
-                }
-            }
+
+            // An encrypted database stays locked until the user enters the passphrase.
+            let store = if settings.encrypted {
+                None
+            } else {
+                let mut store = SqliteStore::open(dir.join(DB_FILE))?;
+                run_startup_scan(&mut store, &settings, &dir);
+                Some(store)
+            };
+
             app.manage(AppState {
                 store: Mutex::new(store),
                 settings: Mutex::new(settings),
@@ -87,6 +106,9 @@ pub fn run() {
             commands::set_inbox_path,
             commands::set_inbox_auto_scan,
             commands::set_language,
+            security::get_security_status,
+            security::unlock,
+            security::enable_encryption,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Dev Vault");

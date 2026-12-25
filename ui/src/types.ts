@@ -78,3 +78,17 @@ export interface Settings {
   inboxPath: string | null;
   inboxAutoScan: boolean;
 }
+
+/** Mirrors the Rust `AppInfo`. */
+export interface AppInfo {
+  name: string;
+  version: string;
+  platform: string;
+}
+
+/** Mirrors the Rust `SecurityStatus` (camelCase). */
+export interface SecurityStatus {
+  encrypted: boolean;
+  unlocked: boolean;
+  sqlcipherAvailable: boolean;
+}

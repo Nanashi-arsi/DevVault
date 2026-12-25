@@ -1,4 +1,4 @@
-import type { ImportReport, Settings } from "./types";
+import type { AppInfo, ImportReport, SecurityStatus, Settings } from "./types";
 import { invoke } from "@tauri-apps/api/core";
 import type { AnyCard, CardFilter, CardKind, Tag } from "./types";
 
@@ -73,4 +73,23 @@ export function setInboxAutoScan(enabled: boolean): Promise<Settings> {
 /** Saves the UI language ("en" or "ru") in settings.json. */
 export function setLanguage(language: string): Promise<Settings> {
   return invoke<Settings>("set_language", { language });
+}
+
+/** Application name, version, and platform. */
+export function appInfo(): Promise<AppInfo> {
+  return invoke<AppInfo>("app_info");
+}
+
+export function getSecurityStatus(): Promise<SecurityStatus> {
+  return invoke<SecurityStatus>("get_security_status");
+}
+
+/** Opens an encrypted database. Rejects with "INVALID_PASSPHRASE" for a wrong passphrase. */
+export function unlock(passphrase: string): Promise<void> {
+  return invoke<void>("unlock", { passphrase });
+}
+
+/** Encrypts the database with SQLCipher. The plain copy is kept as a backup file. */
+export function enableEncryption(passphrase: string): Promise<void> {
+  return invoke<void>("enable_encryption", { passphrase });
 }

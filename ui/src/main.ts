@@ -2,10 +2,11 @@ import "@fontsource-variable/inter";
 import "@fontsource/jetbrains-mono/400.css";
 import "./styles.css";
 
-import { getSettings } from "./api";
 import { openCardDetail } from "./card-detail";
 import { el } from "./dom";
+import { getSecurityStatus, getSettings } from "./api";
 import { mountHome } from "./home";
+import { mountLockView } from "./lock-view";
 import { isLang, onLangChange, setLang, t, translateDocument } from "./i18n";
 import { mountKindSection } from "./kind-section";
 import { mountGlobalSearch } from "./search";
@@ -87,6 +88,18 @@ navItems.forEach((item) => {
   });
 });
 
+let locked = false;
+
+function showLock(): void {
+  locked = true;
+  if (searchInput) searchInput.disabled = true;
+  mountLockView(content, () => {
+    locked = false;
+    if (searchInput) searchInput.disabled = false;
+    navigate("home");
+  });
+}
+
 async function start(): Promise<void> {
   try {
     const settings = await getSettings();
@@ -95,8 +108,13 @@ async function start(): Promise<void> {
     setLang("en");
   }
   translateDocument();
-  navigate("home");
-  onLangChange(() => navigate(currentView));
+  const security = await getSecurityStatus().catch(() => null);
+  if (security?.encrypted && !security.unlocked) {
+    showLock();
+  } else {
+    navigate("home");
+  }
+  onLangChange(() => (locked ? showLock() : navigate(currentView)));
 }
 
 void start();
