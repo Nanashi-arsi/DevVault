@@ -1,0 +1,27 @@
+[package]
+name = "dev-vault"
+version = "0.1.0"
+edition = "2021"
+description = "Dev Vault — offline, local-first developer second brain."
+license = "MIT"
+authors = ["Dev Vault"]
+
+[lib]
+name = "dev_vault_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+chrono = { version = "0.4", features = ["serde"] }
+time = { version = "0.3", features = ["serde"] }
+dev-vault-core = { path = "../crates/core" }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
